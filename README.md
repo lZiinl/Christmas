@@ -18,6 +18,8 @@
 | 보낸 사람 | [index.html](site/index.html) | `조정훈`을 검색해 탭 제목, 봉투 버튼 설명, 봉투 서명, 편지 끝인사를 함께 바꿉니다. |
 | 편지지와 글자 | [style.css](site/style.css) | `dialog {`에서 배경색, 글자색, 글자 크기, 줄 간격을 조절합니다. |
 | 트리가 올라오는 시간 | [style.css](site/style.css) | `animation: rise`의 첫 값은 재생 시간, 두 번째 값은 봉투를 누른 뒤 기다리는 시간입니다. |
+| 트리와 선물 | [tree-and-gifts.webp](site/tree-and-gifts.webp) | 트리와 선물이 한 장에 담긴 정사각형 투명 이미지입니다. 교체하면 [card.js](site/card.js)의 `TREE_LIGHTS`에서 전구 위치도 맞춰 주세요. |
+| 전구 반짝임 | [style.css](site/style.css) | `.tree-light`의 너비로 빛의 크기를, `animation: twinkle`의 시간으로 반짝임 주기를 조절합니다. |
 | 모바일 배치 | [style.css](site/style.css) | `@media`에서 세로로 긴 화면과 높이가 낮은 화면의 크기와 여백을 따로 조절합니다. |
 | 밤하늘과 눈 | [winter.js](site/winter.js) | `SKY_STOPS`는 위에서 아래로 이어지는 색상입니다. `MAX_FLAKES`는 눈송이 수의 상한이고 `SNOW_SPEED`는 낙하 속도입니다. |
 | 별 효과 | [card.js](site/card.js) | `SPARK_COUNT`는 별 개수이고 `SPARK_DELAY_MS`는 별이 퍼지기 전 대기 시간입니다. |
@@ -29,4 +31,4 @@
 
 [Lovepop Celebration](https://www.lovepop.com/products/christmas-tree-celebration-pop-up-card), [Festive Tree](https://www.lovepop.com/products/festive-christmas-tree-pop-up-card), [Oh, Christmas Tree](https://www.lovepop.com/products/oh-christmas-tree-pop-up-card), [Hallmark](https://www.hallmark.com/cards/greeting-cards/festive-tree-3d-pop-up-christmas-card-799XXH3281.html)의 입체 카드에서 트리와 작은 선물을 함께 배치하는 아이디어를 얻었습니다.
 
-[Jacquie Lawson Postbox](https://www.jacquielawson.com/christmas/postbox), [Christmas Lights](https://www.jacquielawson.com/card/christmas-lights-postbox/3562707), [Riven](https://riven.ch/en/news/a-new-award-for-riven), [Christmas Tree](https://experiments.withgoogle.com/christmas-tree)의 디지털 카드와 인터랙션도 참고했습니다. 그림과 효과는 Canvas, SVG, CSS로 직접 구현했습니다.
+[Jacquie Lawson Postbox](https://www.jacquielawson.com/christmas/postbox), [Christmas Lights](https://www.jacquielawson.com/card/christmas-lights-postbox/3562707), [Riven](https://riven.ch/en/news/a-new-award-for-riven), [Christmas Tree](https://experiments.withgoogle.com/christmas-tree)의 디지털 카드와 인터랙션도 참고했습니다. 트리와 선물은 AI로 생성한 이미지를 사용하고, 배경과 조명 효과는 Canvas, SVG, CSS로 구현했습니다.

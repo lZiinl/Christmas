@@ -276,13 +276,76 @@ svg {
 
 /* 트리 아래쪽을 고정해 봉투에서 위로 솟아오르게 한다. */
 #tree {
-  width: 46em;
-  height: 42.17em;
-  left: 0;
-  bottom: -3em;
+  position: absolute;
+  width: 42em;
+  aspect-ratio: 1;
+  left: 2em;
+  bottom: -4.5em;
+  visibility: hidden;
   transform-origin: 50% 100%;
   transform: scale(0);
-  filter: drop-shadow(0 1em 1.5em #00163166);
+  background: radial-gradient(ellipse, #ffc97950, transparent 69%);
+}
+
+/* 선물 아래 눈밭에 비친 금빛 조명 */
+#tree::before {
+  content: "";
+  position: absolute;
+  width: 120%;
+  height: 11%;
+  left: -10%;
+  bottom: -3%;
+  background: radial-gradient(ellipse, #fff1c7db 10%, #ffce7973 45%, transparent 70%);
+}
+
+#tree img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 1em 1.2em #00132b99);
+}
+
+/* 빛의 번짐과 십자 모양의 반사광을 겹친다. 위치는 card.js에서 지정한다. */
+.tree-light {
+  position: absolute;
+  width: 11%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  opacity: 0.35;
+  background: radial-gradient(#fffadd 2%, #ffb43199 12%, transparent 65%);
+}
+
+.tree-light::after {
+  content: "";
+  position: absolute;
+  inset: 10%;
+  background: #fff9ce;
+  clip-path: polygon(50% 0, 54% 46%, 100% 50%, 54% 54%, 50% 100%, 46% 54%, 0 50%, 46% 46%);
+}
+
+.tree-light.topper {
+  width: 33%;
+  background: radial-gradient(#fffde7 2%, #ffd37499 19%, transparent 70%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .open .tree-light {
+    animation: twinkle 3.2s ease-in-out infinite;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  60%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.5);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
 }
 
 /* 열기 연출 — card.js에서 body에 open 클래스를 붙이면 시작한다. */
@@ -308,6 +371,7 @@ svg {
 
 /* rise 뒤의 두 시간은 각각 재생 시간과 시작 지연 시간이다. */
 .open #tree {
+  visibility: visible;
   animation: rise 1.2s 0.7s forwards;
   pointer-events: auto;
   cursor: pointer;

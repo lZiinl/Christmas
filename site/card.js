@@ -3,7 +3,7 @@ const SPARK_COUNT = 46;
 const SPARK_DELAY_MS = 550;
 const BEAT_MS = 410;
 
-// 봉투와 트리에 공통으로 쓰는 솔가지
+// 봉투 가장자리의 솔가지
 function drawTwig(ctx, x, y, angle, length) {
   ctx.save();
   ctx.translate(x, y);
@@ -74,161 +74,35 @@ function drawEnvelopeDecorations() {
   ctx.restore();
 }
 
-// 트리 캔버스는 960 × 880이며 중심선은 x = 480이다.
+// 원본 이미지에서 전구가 있는 위치를 왼쪽과 위쪽 기준 백분율로 적는다.
+// 첫 번째 좌표는 꼭대기 별이고 나머지는 가지 사이의 전구다.
+// prettier-ignore
+const TREE_LIGHTS = [
+  [50.2, 6.8],
+  [45.4, 14.6], [50.4, 17], [58, 18.8], [42.1, 19],
+  [52.4, 23.2], [42.7, 26], [34.5, 28.3], [66.8, 29.4],
+  [29.2, 34.7], [47.3, 35.5], [69.7, 37.5], [42, 40],
+  [54.5, 40.5], [62.5, 41.9], [28.2, 43.2], [72.5, 41.3],
+  [37.9, 45.4], [50.3, 47.9], [65.2, 46.7], [76, 49.2],
+  [24, 50.6], [58, 53.4], [80.5, 54], [42.5, 54.5],
+  [63.1, 57.4], [32.4, 60.9], [19.9, 64.2], [74, 61.1],
+  [50, 64.6], [40.5, 67], [25.7, 67.9], [64.6, 71.9],
+  [78.2, 66.8], [47.5, 74], [10.6, 68.9],
+];
+
 const tree = byId("tree");
-const lights = [];
 
-function drawTreeBackdrop(ctx) {
-  glow(ctx, 480, 450, 435, "#ffd18c59");
-  for (let i = 0; i < 62; i++) {
-    star(ctx, 90 + random() * 780, 60 + random() * 710, 4 + random() * 11, "#ffe59a");
-  }
-  ctx.fillStyle = "#d7e9ff";
-  ctx.beginPath();
-  ctx.ellipse(480, 821, 387, 54, 0, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = "#fff8ea";
-  ctx.beginPath();
-  ctx.ellipse(480, 813, 373, 46, 0, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = "#713c26";
-  ctx.fillRect(450, 740, 60, 89);
-}
+function addTreeLights() {
+  TREE_LIGHTS.forEach(([left, top], index) => {
+    const light = document.createElement("span");
+    light.className = index === 0 ? "tree-light topper" : "tree-light";
+    light.style.left = `${left}%`;
+    light.style.top = `${top}%`;
 
-function drawBranches(ctx) {
-  // 아래에서 위로 가지를 겹치고 두 층마다 전구 줄을 늘어뜨린다.
-  for (let row = 8; row >= 0; row--) {
-    const y = 175 + row * 68;
-    const halfWidth = 70 + row * 29;
-    polygon(
-      ctx,
-      "#103e37",
-      480,
-      y - 108,
-      480 - halfWidth,
-      y + 20,
-      480,
-      y + 74,
-      480 + halfWidth,
-      y + 20,
-    );
-    for (let offset = -halfWidth; offset <= halfWidth; offset += 13) {
-      drawTwig(
-        ctx,
-        480 + offset * 0.54,
-        y - 65 + random() * 18,
-        Math.PI - (offset / halfWidth) * 0.98,
-        130 + random() * 25,
-      );
-    }
-
-    if (row % 2 === 0) {
-      ctx.beginPath();
-      for (let offset = -halfWidth; offset <= halfWidth; offset += 2) {
-        const x = 480 + offset;
-        const lightY = y + 58 - 66 * (offset / halfWidth) ** 2;
-        ctx.lineTo(x, lightY);
-        if ((offset + halfWidth) % 28 === 0) {
-          lights.push([x, lightY]);
-        }
-      }
-      ctx.strokeStyle = "#dcaa58";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    }
-  }
-}
-
-function drawOrnaments(ctx) {
-  for (const [x, y] of lights) {
-    glow(ctx, x, y, 32, "#ffb733");
-    circle(ctx, x, y, 6, "#fff5ba");
-  }
-
-  for (let row = 0; row < 8; row++) {
-    for (let column = 0; column <= Math.floor(row / 2) + 1; column++) {
-      const halfWidth = 60 + row * 29;
-      const x =
-        480 - halfWidth + (column * 2 * halfWidth) / (Math.floor(row / 2) + 1) + random() * 25;
-      const y = 240 + row * 63 + random() * 34;
-      const radius = 14 + random() * 9;
-      const red = (row + column) % 2;
-      circle(ctx, x, y, radius, red ? "#9e1424" : "#c08031");
-      circle(ctx, x - 3, y - 3, radius * 0.83, red ? "#eb4030" : "#ffce62");
-      circle(ctx, x - 7, y - 8, 4, "#fff4ca");
-    }
-  }
-
-  // 꼭대기 별
-  glow(ctx, 480, 89, 100, "#ffce57");
-  star(ctx, 480, 89, 65, "#ffc054", 5);
-  star(ctx, 480, 84, 48, "#fff1a7", 5);
-}
-
-function drawGifts(ctx) {
-  // 각 선물의 중심 x, y와 너비, 상자 색, 리본 색
-  for (const [x, y, width, boxColor, ribbonColor] of [
-    [197, 769, 124, "#ae192e", "#ffc777"],
-    [765, 778, 146, "#ecc282", "#b72530"],
-    [649, 813, 99, "#b82029", "#ffdc86"],
-    [320, 813, 98, "#faf0d5", "#a52b2b"],
-  ]) {
-    ctx.fillStyle = boxColor;
-    ctx.fillRect(x - width / 2, y - width * 0.44, width, width * 0.88);
-    ctx.fillStyle = "#0003";
-    ctx.fillRect(x - width / 2, y - width * 0.25, width, 9);
-    ctx.fillStyle = boxColor;
-    ctx.fillRect(x - width * 0.54, y - width * 0.45, width * 1.08, width * 0.2);
-    ctx.fillStyle = ribbonColor;
-    ctx.fillRect(x - width * 0.085, y - width * 0.45, width * 0.17, width * 0.89);
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.ellipse(
-        x + side * width * 0.14,
-        y - width * 0.55,
-        width * 0.16,
-        width * 0.08,
-        side * 0.5,
-        0,
-        7,
-      );
-      ctx.strokeStyle = ribbonColor;
-      ctx.lineWidth = 8;
-      ctx.stroke();
-    }
-  }
-}
-
-// 솔잎까지 매 프레임 다시 그리지 않도록 완성된 그림을 복사해 둔다.
-function prepareTree() {
-  seed = 725;
-  const ctx = tree.getContext("2d");
-  drawTreeBackdrop(ctx);
-  drawBranches(ctx);
-  drawOrnaments(ctx);
-  drawGifts(ctx);
-
-  const snapshot = document.createElement("canvas");
-  snapshot.width = tree.width;
-  snapshot.height = tree.height;
-  snapshot.getContext("2d").drawImage(tree, 0, 0);
-  return snapshot;
-}
-
-function shimmer(time) {
-  if (!document.body.classList.contains("open")) {
-    return;
-  }
-  const ctx = tree.getContext("2d");
-  ctx.clearRect(0, 0, tree.width, tree.height);
-  ctx.drawImage(treeSnapshot, 0, 0);
-
-  for (const [x, y] of lights) {
-    if (Math.sin(time * 0.003 + x) > 0.62) {
-      star(ctx, x, y, 15 + 5 * Math.sin(time * 0.005 + x), "#fff9d0");
-    }
-  }
-  requestAnimationFrame(shimmer);
+    // 음수 지연 시간을 주어 트리가 나타나는 순간부터 전구마다 밝기가 다르게 한다.
+    light.style.animationDelay = `-${(index * 1.37) % 3.2}s`;
+    tree.append(light);
+  });
 }
 
 // 음악 --------------------------------------------------------------------
@@ -323,7 +197,6 @@ function openCard() {
 
   if (!reduceMotion) {
     burst();
-    requestAnimationFrame(shimmer);
   }
   if (musicTimer) {
     [3, 7, 10, 15].forEach((note, index) => playBell(note, 0.5 + index * 0.14));
@@ -340,7 +213,7 @@ function resetCard() {
 }
 
 drawEnvelopeDecorations();
-const treeSnapshot = prepareTree();
+addTreeLights();
 
 byId("sound").onclick = toggleMusic;
 byId("mail").onclick = openCard;

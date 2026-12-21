@@ -1,4 +1,4 @@
-// 겨울 풍경과 트리에서 함께 쓰는 Canvas 도구
+// 겨울 풍경과 봉투 장식에 함께 쓰는 Canvas 도구
 const byId = (id) => document.getElementById(id);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
