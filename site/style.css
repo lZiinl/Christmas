@@ -1,68 +1,482 @@
-@font-face{font-family:Script;src:url(script.ttf)}
-*{box-sizing:border-box}
-body{margin:0;background:#102748;color:#fff2cf;font-family:Batang,serif;overflow:hidden}
-button{font:inherit;color:inherit;cursor:pointer;padding:0;background:none;border:0;touch-action:manipulation}
-button:focus-visible{outline:2px solid #efbf6d;outline-offset:6px}
-canvas{position:absolute;pointer-events:none}
-#sky,#snow{inset:0;width:100%;height:100%}
-#snow{z-index:3}
-main{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);font-size:min(1vw,1.15dvh,11px);text-align:center;width:90em}
-.date{font:1.32em Georgia,serif;letter-spacing:.36em;color:#f5d497;display:flex;align-items:center;justify-content:center;gap:1.4em}
-.date:before,.date:after{content:"";height:1px;width:5em;background:linear-gradient(90deg,transparent,#d9b774)}
-.date:after{transform:rotate(180deg)}
-h1,h2{font:normal 11em/1.2 Script,cursive;margin:.15em 0 0;text-shadow:0 0 26px #ffcf8059}
-header{transition:transform 1s}
-section{position:relative;margin:4.8em auto 5em;width:46em;height:29em;perspective:120em}
-#mail,.paper,.pocket,.lid{position:absolute;inset:0;width:100%;height:100%;border-radius:.75em}
-#mail{transform:rotate(-5deg);transition:transform .45s;filter:drop-shadow(0 2em 2em #020d20aa)}
-#mail:hover{transform:rotate(-2deg) translateY(-.8em)}
-#sprigs{width:130%;height:155%;left:-15%;top:-27%}
-.paper{background:linear-gradient(110deg,#ffedd4,#dbc1a0)}
-.pocket{background:linear-gradient(148deg,#ead1af,#fff4df 55%,#f2dfc3);clip-path:polygon(0 1%,50% 66%,100% 1%,100% 100%,0 100%)}
-.pocket:before,.pocket:after,.lid:after{content:"";position:absolute;inset:0}
-.pocket:before{background:#c8a780;clip-path:polygon(0 100%,50% 39%,100% 100%)}
-.pocket:after{background:linear-gradient(#e3c9a4,#fff3dd);clip-path:polygon(0 100%,50% 40%,100% 100%)}
-.lid{filter:drop-shadow(0 .45em .34em #86593266);transform-origin:top}
-.lid:after{background:linear-gradient(165deg,#fff8e6,#f8e5c6 65%,#dbbb90);clip-path:polygon(0 0,100% 0,100% 1%,53% 62%,51% 63.5%,49% 63.5%,47% 62%,0 1%);border-radius:.75em}
-.seal{position:absolute;top:58%;left:50%;transform:translate(-50%,-50%);width:8em;height:8em;border-radius:51% 46% 50% 47%;background:radial-gradient(circle at 30% 15%,#dc4939,#a4191e 67%,#74111c);box-shadow:inset .2em .25em .38em #ff9077,inset -.3em -.3em .4em #610815,0 .48em .6em #59221180;display:grid;place-items:center}
-svg{width:1.3em;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
-.seal svg{width:80%;border-radius:50%;box-shadow:inset .1em .2em .36em #730917,0 .12em .2em #ee7761;color:#ffda98}
-.from{position:absolute;bottom:11%;right:8%;font-size:1.78em;letter-spacing:.12em;color:#704634}
-.from i{font:1.55em Script;margin-right:.2em;letter-spacing:0}
-#action,#sound{display:inline-flex;align-items:center;justify-content:center;border:1px solid #ecc887ba;background:#0f2543e6;box-shadow:0 5px 22px #00122755;border-radius:99px;transition:.3s}
-#action{gap:.72em;font:clamp(15px,1.85em,20px) sans-serif;letter-spacing:.1em;padding:.84em 1.85em}
-#action:hover,#sound:hover{background:#354869}
-#sound{position:fixed;right:20px;top:20px;width:44px;height:44px;z-index:5;border-color:#ffffff50}
-#sound[aria-pressed=true] #mute{display:none}
-#again{position:absolute;left:50%;transform:translateX(-50%);top:102%;font:14px sans-serif;text-shadow:0 1px 5px #001631,0 1px 4px #001631;padding:8px}
-#tree{width:46em;height:42.17em;left:0;bottom:-3em;transform-origin:50% 100%;transform:scale(0)}
-.open .seal{transition:.35s;opacity:0;scale:1.3}
-.open .lid{transition:.6s .2s;transform:rotateX(180deg)}
-.open #mail{pointer-events:none;animation:drop 1.45s forwards}
-.open header{transform:translateY(-4em) scale(.88)}
-.open #tree{animation:rise 1.2s .7s forwards;pointer-events:auto;cursor:pointer}
-.open #action{transform:translateY(1em)}
-.open #again{margin-top:1.4em}
-@keyframes drop{35%{transform:rotate(0);opacity:1}100%{transform:translateY(35em) scale(.6);opacity:0}}
-@keyframes rise{65%{transform:scale(1.06)}85%{transform:scale(.98)}100%{transform:scale(1)}}
-dialog{border:0;border-radius:6px;background:#fff4de;color:#513225;width:min(91vw,430px);padding:32px 12px;text-align:center;outline:1px solid #be9758;outline-offset:-10px;font-size:clamp(14px,3.8vw,17px);line-height:1.9;max-height:90dvh;word-break:keep-all}
-dialog::backdrop{background:#041025a8;backdrop-filter:blur(5px)}
-h2{font-size:2.65em;color:#992a27}
-.heart{color:#20634f;font-size:1.4em}
-footer{margin-top:1.8em;color:#864230}
-#close{position:absolute;top:10px;right:10px;width:44px;height:44px;font-size:26px}
-@media(max-aspect-ratio:4/5){
-main{font-size:min(1.56vw,1.02dvh);width:64em}
-h1{font-size:9.3em}
-.date{font-size:1.85em}
-section{margin:8em auto}
-.from{font-size:2.15em}
-.open header{transform:translateY(-2em)}
+/* 공통 글꼴과 기본 스타일 */
+@font-face {
+  font-family: Script;
+  src: url(script.ttf);
 }
-@media(max-height:520px){main{top:44%}#action{font-size:13px;padding:.63em 1.3em}#again{font-size:12px}.open #again{margin-top:1em}}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
-.spark{position:absolute;left:50%;top:57%;width:1.45em;height:1.45em;background:#ffe39a;pointer-events:none;clip-path:polygon(50% 0,59% 40%,100% 50%,59% 60%,50% 100%,41% 60%,0 50%,41% 40%)}
-.open h1{animation:shine 1.65s .4s both}
-@keyframes shine{40%{opacity:0;transform:translateY(.18em)}75%{text-shadow:0 0 .3em #ffca65,0 0 .1em #ffe9af}}
-#tree{filter:drop-shadow(0 1em 1.5em #00163166)}
-@media(max-height:460px){.date{font-size:2em}.from{font-size:2.35em}}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #102748;
+  color: #fff2cf;
+  font-family: Batang, serif;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  background: none;
+  border: 0;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 2px solid #efbf6d;
+  outline-offset: 6px;
+}
+
+canvas {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* 배경과 눈은 화면을 채우되 클릭은 아래 버튼으로 전달한다. */
+#sky,
+#snow {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#snow {
+  z-index: 3;
+}
+
+/* 전체 배치 — main의 글자 크기를 기준으로 em 단위 요소가 함께 커지고 작아진다. */
+main {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: min(1vw, 1.15dvh, 11px);
+  text-align: center;
+  width: 90em;
+}
+
+.date {
+  font:
+    1.32em Georgia,
+    serif;
+  letter-spacing: 0.36em;
+  color: #f5d497;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4em;
+}
+
+.date:before,
+.date:after {
+  content: "";
+  height: 1px;
+  width: 5em;
+  background: linear-gradient(90deg, transparent, #d9b774);
+}
+
+.date:after {
+  transform: rotate(180deg);
+}
+
+h1,
+h2 {
+  font:
+    normal 11em/1.2 Script,
+    cursive;
+  margin: 0.15em 0 0;
+  text-shadow: 0 0 26px #ffcf8059;
+}
+
+header {
+  transition: transform 1s;
+}
+
+/* 봉투와 트리가 같은 자리를 사용한다. perspective는 뚜껑이 열릴 때의 원근감이다. */
+section {
+  position: relative;
+  margin: 4.8em auto 5em;
+  width: 46em;
+  height: 29em;
+  perspective: 120em;
+}
+
+#mail,
+.paper,
+.pocket,
+.lid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.75em;
+}
+
+#mail {
+  transform: rotate(-5deg);
+  transition: transform 0.45s;
+  filter: drop-shadow(0 2em 2em #020d20aa);
+}
+
+#mail:hover {
+  transform: rotate(-2deg) translateY(-0.8em);
+}
+
+#sprigs {
+  width: 130%;
+  height: 155%;
+  left: -15%;
+  top: -27%;
+}
+
+/* 봉투 — 뒷면, 앞주머니, 뚜껑을 순서대로 겹쳐 접힌 모양을 만든다. */
+.paper {
+  background: linear-gradient(110deg, #ffedd4, #dbc1a0);
+}
+
+.pocket {
+  background: linear-gradient(148deg, #ead1af, #fff4df 55%, #f2dfc3);
+  clip-path: polygon(0 1%, 50% 66%, 100% 1%, 100% 100%, 0 100%);
+}
+
+.pocket:before,
+.pocket:after,
+.lid:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.pocket:before {
+  background: #c8a780;
+  clip-path: polygon(0 100%, 50% 39%, 100% 100%);
+}
+
+.pocket:after {
+  background: linear-gradient(#e3c9a4, #fff3dd);
+  clip-path: polygon(0 100%, 50% 40%, 100% 100%);
+}
+
+.lid {
+  filter: drop-shadow(0 0.45em 0.34em #86593266);
+  transform-origin: top;
+}
+
+.lid:after {
+  background: linear-gradient(165deg, #fff8e6, #f8e5c6 65%, #dbbb90);
+  clip-path: polygon(0 0, 100% 0, 100% 1%, 53% 62%, 51% 63.5%, 49% 63.5%, 47% 62%, 0 1%);
+  border-radius: 0.75em;
+}
+
+/* 왁스 봉인과 보낸 사람 서명 */
+.seal {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8em;
+  height: 8em;
+  border-radius: 51% 46% 50% 47%;
+  background: radial-gradient(circle at 30% 15%, #dc4939, #a4191e 67%, #74111c);
+  box-shadow:
+    inset 0.2em 0.25em 0.38em #ff9077,
+    inset -0.3em -0.3em 0.4em #610815,
+    0 0.48em 0.6em #59221180;
+  display: grid;
+  place-items: center;
+}
+
+svg {
+  width: 1.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.seal svg {
+  width: 80%;
+  border-radius: 50%;
+  box-shadow:
+    inset 0.1em 0.2em 0.36em #730917,
+    0 0.12em 0.2em #ee7761;
+  color: #ffda98;
+}
+
+.from {
+  position: absolute;
+  bottom: 11%;
+  right: 8%;
+  font-size: 1.78em;
+  letter-spacing: 0.12em;
+  color: #704634;
+}
+
+.from i {
+  font: 1.55em Script;
+  margin-right: 0.2em;
+  letter-spacing: 0;
+}
+
+/* 편지 열기, 음악, 다시 보기 버튼 */
+#action,
+#sound {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ecc887ba;
+  background: #0f2543e6;
+  box-shadow: 0 5px 22px #00122755;
+  border-radius: 99px;
+  transition: 0.3s;
+}
+
+#action {
+  gap: 0.72em;
+  font: clamp(15px, 1.85em, 20px) sans-serif;
+  letter-spacing: 0.1em;
+  padding: 0.84em 1.85em;
+}
+
+#action:hover,
+#sound:hover {
+  background: #354869;
+}
+
+#sound {
+  position: fixed;
+  right: 20px;
+  top: 20px;
+  width: 44px;
+  height: 44px;
+  z-index: 5;
+  border-color: #ffffff50;
+}
+
+#sound[aria-pressed="true"] #mute {
+  display: none;
+}
+
+#again {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 102%;
+  font: 14px sans-serif;
+  text-shadow:
+    0 1px 5px #001631,
+    0 1px 4px #001631;
+  padding: 8px;
+}
+
+/* 트리 아래쪽을 고정해 봉투에서 위로 솟아오르게 한다. */
+#tree {
+  width: 46em;
+  height: 42.17em;
+  left: 0;
+  bottom: -3em;
+  transform-origin: 50% 100%;
+  transform: scale(0);
+  filter: drop-shadow(0 1em 1.5em #00163166);
+}
+
+/* 열기 연출 — card.js에서 body에 open 클래스를 붙이면 시작한다. */
+.open .seal {
+  transition: 0.35s;
+  opacity: 0;
+  scale: 1.3;
+}
+
+.open .lid {
+  transition: 0.6s 0.2s;
+  transform: rotateX(180deg);
+}
+
+.open #mail {
+  pointer-events: none;
+  animation: drop 1.45s forwards;
+}
+
+.open header {
+  transform: translateY(-4em) scale(0.88);
+}
+
+/* rise 뒤의 두 시간은 각각 재생 시간과 시작 지연 시간이다. */
+.open #tree {
+  animation: rise 1.2s 0.7s forwards;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.open #action {
+  transform: translateY(1em);
+}
+
+.open #again {
+  margin-top: 1.4em;
+}
+
+@keyframes drop {
+  35% {
+    transform: rotate(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(35em) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  65% {
+    transform: scale(1.06);
+  }
+  85% {
+    transform: scale(0.98);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 편지지 — 글자 크기와 줄 간격은 여기서 조절한다. */
+dialog {
+  border: 0;
+  border-radius: 6px;
+  background: #fff4de;
+  color: #513225;
+  width: min(91vw, 430px);
+  padding: 32px 12px;
+  text-align: center;
+  outline: 1px solid #be9758;
+  outline-offset: -10px;
+  font-size: clamp(14px, 3.8vw, 17px);
+  line-height: 1.9;
+  max-height: 90dvh;
+  word-break: keep-all;
+}
+
+dialog::backdrop {
+  background: #041025a8;
+  backdrop-filter: blur(5px);
+}
+
+h2 {
+  font-size: 2.65em;
+  color: #992a27;
+}
+
+.heart {
+  color: #20634f;
+  font-size: 1.4em;
+}
+
+footer {
+  margin-top: 1.8em;
+  color: #864230;
+}
+
+#close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  font-size: 26px;
+}
+
+/* 봉투에서 퍼지는 별 — 이동 경로와 개수는 card.js의 burst에서 정한다. */
+.spark {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  width: 1.45em;
+  height: 1.45em;
+  background: #ffe39a;
+  pointer-events: none;
+  clip-path: polygon(50% 0, 59% 40%, 100% 50%, 59% 60%, 50% 100%, 41% 60%, 0 50%, 41% 40%);
+}
+
+.open h1 {
+  animation: shine 1.65s 0.4s both;
+}
+
+@keyframes shine {
+  40% {
+    opacity: 0;
+    transform: translateY(0.18em);
+  }
+  75% {
+    text-shadow:
+      0 0 0.3em #ffca65,
+      0 0 0.1em #ffe9af;
+  }
+}
+
+/* 세로로 긴 휴대폰 화면 */
+@media (max-aspect-ratio: 4/5) {
+  main {
+    font-size: min(1.56vw, 1.02dvh);
+    width: 64em;
+  }
+
+  h1 {
+    font-size: 9.3em;
+  }
+
+  .date {
+    font-size: 1.85em;
+  }
+
+  section {
+    margin: 8em auto;
+  }
+
+  .from {
+    font-size: 2.15em;
+  }
+
+  .open header {
+    transform: translateY(-2em);
+  }
+}
+
+/* 높이가 낮은 가로 화면 */
+@media (max-height: 520px) {
+  main {
+    top: 44%;
+  }
+  #action {
+    font-size: 13px;
+    padding: 0.63em 1.3em;
+  }
+  #again {
+    font-size: 12px;
+  }
+  .open #again {
+    margin-top: 1em;
+  }
+}
+
+/* 기기에서 동작 줄이기를 선택한 경우 */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+    transition: none !important;
+  }
+}
+
+@media (max-height: 460px) {
+  .date {
+    font-size: 2em;
+  }
+  .from {
+    font-size: 2.35em;
+  }
+}

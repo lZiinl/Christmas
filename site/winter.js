@@ -1,80 +1,314 @@
-const $=id=>document.getElementById(id);
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let seed=348,rand=()=> (seed=seed*16807%2147483647)/2147483647;
-function context(el,w,h){
- let scale=Math.min(devicePixelRatio,2);
- el.width=w*scale;el.height=h*scale;
- let c=el.getContext('2d');c.scale(scale,scale);return c
+// 겨울 풍경과 트리에서 함께 쓰는 Canvas 도구
+const byId = (id) => document.getElementById(id);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// 같은 크기로 다시 그리면 별과 나무가 원래 자리에 오도록 난수 순서를 고정한다.
+let seed = 348;
+function random() {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
 }
-function circle(c,x,y,r,color){
- c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,7);c.fill()
+
+function prepareCanvas(canvas, width, height) {
+  // 고해상도 기기에서도 캔버스 한 변은 화면의 두 배까지만 키운다.
+  const scale = Math.min(devicePixelRatio, 2);
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  return ctx;
 }
-function glow(c,x,y,r,color){
- let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');circle(c,x,y,r,g)
+
+function circle(ctx, x, y, radius, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, 7);
+  ctx.fill();
 }
-function poly(c,color,...p){
- c.fillStyle=color;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()
+
+function glow(ctx, x, y, radius, color) {
+  const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, "transparent");
+  circle(ctx, x, y, radius, gradient);
 }
-function star(c,x,y,r,color,n=4){
- let p=[];for(let i=0;i<n*2;i++){
- let a=i*Math.PI/n,l=i%2?r*(n==4?.17:.48):r;p.push(x+Math.sin(a)*l,y-Math.cos(a)*l)}
- poly(c,color,...p)
+
+// 좌표는 x, y 순서로 두 개씩 받는다.
+function polygon(ctx, color, ...points) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < points.length; i += 2) {
+    ctx.lineTo(points[i], points[i + 1]);
+  }
+  ctx.closePath();
+  ctx.fill();
 }
-function pine(c,x,y,h,col,snow){
- c.save();c.translate(x,y);c.scale(h,h);c.fillStyle=col;c.fillRect(-.014,-1,.028,1);
- for(let i=1;i<=13;i++){
- let d=i/14,b=d*.24+.012;
- for(let s of [-1,1]){
- let edge=b*s*(.77+rand()*.33),t=d-1;
- poly(c,col,0,t-.15,edge,t,edge*.72,t-.014,edge*.88,t+.025,0,t-.045);
- if(snow)poly(c,snow,0,t-.15,edge*.98,t,edge*.72,t-.02,edge*.49,t-.065,edge*.32,t-.05,0,t-.11)
- }}
- c.restore()
+
+function star(ctx, x, y, radius, color, tips = 4) {
+  const points = [];
+  for (let i = 0; i < tips * 2; i++) {
+    const angle = (i * Math.PI) / tips;
+    const length = i % 2 ? radius * (tips === 4 ? 0.17 : 0.48) : radius;
+    points.push(x + Math.sin(angle) * length, y - Math.cos(angle) * length);
+  }
+  polygon(ctx, color, ...points);
 }
-function cabin(c,x,y,k){
- c.save();c.translate(x,y);c.scale(k,k);
- poly(c,'#392934',-55,0,-55,-43,15,-43,15,0);
- poly(c,'#754332',10,0,10,-43,38,-81,66,-43,66,0);
- c.fillStyle='#402939';c.fillRect(-28,-92,11,32);
- poly(c,'#adc9e4',-67,-40,-36,-83,39,-83,9,-40);
- poly(c,'#eff6ff',-67,-40,-62,-47,7,-47,38,-86,75,-39,67,-39,38,-74,11,-38);
- c.fillStyle='#352732';c.fillRect(30,-32,16,32)
- for(let [a,b] of [[-36,-22],[-8,-22],[38,-52],[55,-20]]){
- glow(c,a,b,34,'#ff9436cc');c.fillStyle='#ffe395';for(let j of [-6,1])for(let l of [-8,1])c.fillRect(a+j,b+l,5,7)}
- for(let i=0;i<11;i++)circle(c,-61+i*6.6,-38,1.25,'#ffda82');
- for(let i=0;i<13;i++)circle(c,-22+i*2+5*Math.sin(i*.6),-100-i*5,4+i*.6,'#f1e6ff10')
- c.restore()
+
+// 숲과 오두막 ---------------------------------------------------------------
+
+// 밑동을 원점으로 옮겨 높이 1인 소나무를 그린 뒤 원하는 크기로 확대한다.
+function drawPine(ctx, x, y, height, color, snowColor) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(height, height);
+  ctx.fillStyle = color;
+  ctx.fillRect(-0.014, -1, 0.028, 1);
+  for (let i = 1; i <= 13; i++) {
+    const depth = i / 14;
+    const halfWidth = depth * 0.24 + 0.012;
+    for (const side of [-1, 1]) {
+      const edge = halfWidth * side * (0.77 + random() * 0.33);
+      const rowY = depth - 1;
+      polygon(
+        ctx,
+        color,
+        0,
+        rowY - 0.15,
+        edge,
+        rowY,
+        edge * 0.72,
+        rowY - 0.014,
+        edge * 0.88,
+        rowY + 0.025,
+        0,
+        rowY - 0.045,
+      );
+      if (snowColor) {
+        polygon(
+          ctx,
+          snowColor,
+          0,
+          rowY - 0.15,
+          edge * 0.98,
+          rowY,
+          edge * 0.72,
+          rowY - 0.02,
+          edge * 0.49,
+          rowY - 0.065,
+          edge * 0.32,
+          rowY - 0.05,
+          0,
+          rowY - 0.11,
+        );
+      }
+    }
+  }
+  ctx.restore();
 }
-let flakes=[],w,h,fx;
-function landscape(){
- seed=33;w=innerWidth;h=innerHeight;
- let c=context($('sky'),w,h),g=c.createLinearGradient(0,0,0,h);
- ['#061126','#102748','#234771','#678aaf','#f0ccd0'].forEach((v,i)=>g.addColorStop([0,.43,.66,.84,1][i],v));
- c.fillStyle=g;c.fillRect(0,0,w,h);
- for(let i=0;i<w*h/1700;i++){
- let x=rand()*w,y=rand()*h*.8,r=rand();
- if(r>.91){glow(c,x,y,14,'#ffc57045');star(c,x,y,2+rand()*5,'#ffe4a7')}
- else circle(c,x,y,r*1.25,'#fffbdacc')}
- let mx=w*.135,my=h*.15,r=Math.min(29,w*.04,h*.034);
- glow(c,mx,my,r*4,'#ffe69655');
- c.save();c.translate(mx,my);c.rotate(-.45);c.beginPath();c.arc(0,0,r,-1.3,1.3,true);c.bezierCurveTo(-.67*r,.59*r,-.67*r,-.59*r,.267*r,-.964*r);c.fillStyle='#fff1bf';c.fill();c.restore()
- let unit=Math.min(w/1150,h/790);
- for(let i=0;i<3;i++){
- let base=x=>h*(.83+i*.068+.035*Math.sin(5*x/w+i*2)-.105*Math.pow(2*x/w-1,4));
- for(let x=0;x<w;x+=5+rand()*12)pine(c,x,base(x)+6,(25+rand()*92)*(.5+unit*.5),['#48688f','#23466c','#102e53'][i]);
- if(i===1)cabin(c,w*.815,base(w*.815)+4,unit*1.08);
- let p=[0,h];for(let x=0;x<w+5;x+=4)p.push(x,base(x));
- poly(c,['#86a4c5','#bfd3eb','#e3edfa'][i],...p,w,h)
- }
- for(let s of [0,1])for(let [i,j] of [[.12,.25],[.023,.52],[.07,.34],[-.024,.43],[.16,.16]]){
- let x=w*Math.abs(s-i),a=h*j*Math.min(1,w/h*1.4);
- pine(c,x,h*1.035,a,'#09213e','#789cc4');
- for(let t=0;t<a/10;t++){let d=rand(),b=x+(rand()-.5)*d*a*.39,y=h*1.035-a*(1-d);glow(c,b,y,8,'#ffb749aa');circle(c,b,y,1.4,'#ffe697')}
- }
- fx=context($('snow'),w,h);flakes=Array.from({length:Math.min(220,w/6+45)},()=>[rand()*w,rand()*h,rand()*2+.45]);fall(0)
+
+function drawCabin(ctx, x, y, scale) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  polygon(ctx, "#392934", -55, 0, -55, -43, 15, -43, 15, 0);
+  polygon(ctx, "#754332", 10, 0, 10, -43, 38, -81, 66, -43, 66, 0);
+  ctx.fillStyle = "#402939";
+  ctx.fillRect(-28, -92, 11, 32);
+  polygon(ctx, "#adc9e4", -67, -40, -36, -83, 39, -83, 9, -40);
+  polygon(
+    ctx,
+    "#eff6ff",
+    -67,
+    -40,
+    -62,
+    -47,
+    7,
+    -47,
+    38,
+    -86,
+    75,
+    -39,
+    67,
+    -39,
+    38,
+    -74,
+    11,
+    -38,
+  );
+  ctx.fillStyle = "#352732";
+  ctx.fillRect(30, -32, 16, 32);
+
+  // 창문, 처마 전구, 굴뚝 연기 순으로 마무리한다.
+  for (const [windowX, windowY] of [
+    [-36, -22],
+    [-8, -22],
+    [38, -52],
+    [55, -20],
+  ]) {
+    glow(ctx, windowX, windowY, 34, "#ff9436cc");
+    ctx.fillStyle = "#ffe395";
+    for (const dx of [-6, 1]) {
+      for (const dy of [-8, 1]) {
+        ctx.fillRect(windowX + dx, windowY + dy, 5, 7);
+      }
+    }
+  }
+  for (let i = 0; i < 11; i++) {
+    circle(ctx, -61 + i * 6.6, -38, 1.25, "#ffda82");
+  }
+  for (let i = 0; i < 13; i++) {
+    circle(ctx, -22 + i * 2 + 5 * Math.sin(i * 0.6), -100 - i * 5, 4 + i * 0.6, "#f1e6ff10");
+  }
+  ctx.restore();
 }
-function fall(t){
- fx.clearRect(0,0,w,h);for(let [x,y,r] of flakes)circle(fx,x+14*Math.sin(t/3000+y),((y+t*r*.017)%(h+8))-4,r,'#ffffff88')
+
+// 배경 색상과 눈 설정 -------------------------------------------------------
+const SKY_STOPS = [
+  [0, "#061126"],
+  [0.43, "#102748"],
+  [0.66, "#234771"],
+  [0.84, "#678aaf"],
+  [1, "#f0ccd0"],
+];
+const MAX_FLAKES = 220;
+const SNOW_SPEED = 0.017;
+
+function drawSky(ctx, width, height) {
+  const sky = ctx.createLinearGradient(0, 0, 0, height);
+  for (const [position, color] of SKY_STOPS) {
+    sky.addColorStop(position, color);
+  }
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, width, height);
+
+  for (let i = 0; i < (width * height) / 1700; i++) {
+    const x = random() * width;
+    const y = random() * height * 0.8;
+    const radius = random();
+    if (radius > 0.91) {
+      glow(ctx, x, y, 14, "#ffc57045");
+      star(ctx, x, y, 2 + random() * 5, "#ffe4a7");
+    } else {
+      circle(ctx, x, y, radius * 1.25, "#fffbdacc");
+    }
+  }
 }
-landscape();addEventListener('resize',landscape);
-if(!reduce)requestAnimationFrame(function loop(t){fall(t);requestAnimationFrame(loop)})
+
+function drawMoon(ctx, width, height) {
+  const x = width * 0.135;
+  const y = height * 0.15;
+  const radius = Math.min(29, width * 0.04, height * 0.034);
+  glow(ctx, x, y, radius * 4, "#ffe69655");
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.45);
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, -1.3, 1.3, true);
+  ctx.bezierCurveTo(
+    -0.67 * radius,
+    0.59 * radius,
+    -0.67 * radius,
+    -0.59 * radius,
+    0.267 * radius,
+    -0.964 * radius,
+  );
+  ctx.fillStyle = "#fff1bf";
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawHills(ctx, width, height) {
+  // 먼 언덕부터 그려야 가까운 눈밭이 뒤쪽 나무 밑동을 덮는다.
+  const scale = Math.min(width / 1150, height / 790);
+  for (let layer = 0; layer < 3; layer++) {
+    const hillY = (x) =>
+      height *
+      (0.83 +
+        layer * 0.068 +
+        0.035 * Math.sin((5 * x) / width + layer * 2) -
+        0.105 * Math.pow((2 * x) / width - 1, 4));
+    for (let x = 0; x < width; x += 5 + random() * 12) {
+      drawPine(
+        ctx,
+        x,
+        hillY(x) + 6,
+        (25 + random() * 92) * (0.5 + scale * 0.5),
+        ["#48688f", "#23466c", "#102e53"][layer],
+      );
+    }
+    if (layer === 1) {
+      drawCabin(ctx, width * 0.815, hillY(width * 0.815) + 4, scale * 1.08);
+    }
+    const outline = [0, height];
+    for (let x = 0; x < width + 5; x += 4) {
+      outline.push(x, hillY(x));
+    }
+    polygon(ctx, ["#86a4c5", "#bfd3eb", "#e3edfa"][layer], ...outline, width, height);
+  }
+}
+
+function drawForeground(ctx, width, height) {
+  // 양쪽 가장자리에서의 거리와 나무 높이를 화면 비율로 지정한다.
+  for (const side of [0, 1]) {
+    for (const [offset, heightRatio] of [
+      [0.12, 0.25],
+      [0.023, 0.52],
+      [0.07, 0.34],
+      [-0.024, 0.43],
+      [0.16, 0.16],
+    ]) {
+      const x = width * Math.abs(side - offset);
+      const treeHeight = height * heightRatio * Math.min(1, (width / height) * 1.4);
+      drawPine(ctx, x, height * 1.035, treeHeight, "#09213e", "#789cc4");
+      for (let t = 0; t < treeHeight / 10; t++) {
+        const depth = random();
+        const lightX = x + (random() - 0.5) * depth * treeHeight * 0.39;
+        const y = height * 1.035 - treeHeight * (1 - depth);
+        glow(ctx, lightX, y, 8, "#ffb749aa");
+        circle(ctx, lightX, y, 1.4, "#ffe697");
+      }
+    }
+  }
+}
+
+// 고정 배경은 창 크기가 바뀔 때만 다시 그리고, 눈은 별도 캔버스에서 움직인다.
+let flakes = [];
+let snowContext;
+
+function drawLandscape() {
+  seed = 33;
+  const width = innerWidth;
+  const height = innerHeight;
+  const sky = prepareCanvas(byId("sky"), width, height);
+  drawSky(sky, width, height);
+  drawMoon(sky, width, height);
+  drawHills(sky, width, height);
+  drawForeground(sky, width, height);
+
+  snowContext = prepareCanvas(byId("snow"), width, height);
+  flakes = Array.from({ length: Math.min(MAX_FLAKES, width / 6 + 45) }, () => [
+    random() * width,
+    random() * height,
+    random() * 2 + 0.45,
+  ]);
+  drawSnow(0);
+}
+
+function drawSnow(time) {
+  snowContext.clearRect(0, 0, innerWidth, innerHeight);
+  for (const [x, y, radius] of flakes) {
+    // 큰 눈송이일수록 빨리 내리고 화면 아래로 벗어나면 위에서 다시 시작한다.
+    const drift = 14 * Math.sin(time / 3000 + y);
+    const top = ((y + time * radius * SNOW_SPEED) % (innerHeight + 8)) - 4;
+    circle(snowContext, x + drift, top, radius, "#ffffff88");
+  }
+}
+
+drawLandscape();
+addEventListener("resize", drawLandscape);
+if (!reduceMotion) {
+  requestAnimationFrame(function animateSnow(time) {
+    drawSnow(time);
+    requestAnimationFrame(animateSnow);
+  });
+}
