@@ -1,6 +1,7 @@
 // 겨울 풍경과 봉투 장식에 함께 쓰는 Canvas 도구
 const byId = (id) => document.getElementById(id);
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// card.js에서도 이 설정을 읽는다. 페이지가 열린 뒤 시스템 설정을 바꿔도 반영된다.
+const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 
 // 같은 크기로 다시 그리면 별과 나무가 원래 자리에 오도록 난수 순서를 고정한다.
 let seed = 348;
@@ -185,18 +186,22 @@ function drawSky(ctx, width, height) {
     const x = random() * width;
     const y = random() * height * 0.8;
     const radius = random();
-    if (radius > 0.91) {
-      glow(ctx, x, y, 14, "#ffc57045");
-      star(ctx, x, y, 2 + random() * 5, "#ffe4a7");
+    // 가운데에는 작은 별만 남겨 제목과 날짜 위에 밝은 별이 겹치지 않게 한다.
+    const nearTitle = x > width * 0.18 && x < width * 0.82 && y < height * 0.36;
+    if (radius > 0.91 && !nearTitle) {
+      glow(ctx, x, y, 14, "#ffc57033");
+      star(ctx, x, y, 2 + random() * 4, "#ffe4a7");
     } else {
-      circle(ctx, x, y, radius * 1.25, "#fffbdacc");
+      circle(ctx, x, y, radius * 1.15, nearTitle ? "#fffbda66" : "#fffbdab3");
     }
   }
 }
 
 function drawMoon(ctx, width, height) {
-  const x = width * 0.135;
-  const y = height * 0.15;
+  // 정사각형에 가까운 창에서는 제목이 양옆까지 차므로 달을 왼쪽 위로 옮긴다.
+  const wide = width > height * 1.2;
+  const x = width * (wide ? 0.135 : 0.1);
+  const y = height * (wide ? 0.15 : 0.07);
   const radius = Math.min(29, width * 0.04, height * 0.034);
   glow(ctx, x, y, radius * 4, "#ffe69655");
   ctx.save();
@@ -259,13 +264,13 @@ function drawForeground(ctx, width, height) {
     ]) {
       const x = width * Math.abs(side - offset);
       const treeHeight = height * heightRatio * Math.min(1, (width / height) * 1.4);
-      drawPine(ctx, x, height * 1.035, treeHeight, "#09213e", "#789cc4");
+      drawPine(ctx, x, height * 1.035, treeHeight, "#102a48", "#5f82a7");
       for (let t = 0; t < treeHeight / 10; t++) {
         const depth = random();
         const lightX = x + (random() - 0.5) * depth * treeHeight * 0.39;
         const y = height * 1.035 - treeHeight * (1 - depth);
-        glow(ctx, lightX, y, 8, "#ffb749aa");
-        circle(ctx, lightX, y, 1.4, "#ffe697");
+        glow(ctx, lightX, y, 8, "#ffb74977");
+        circle(ctx, lightX, y, 1.2, "#ffe697cc");
       }
     }
   }
@@ -286,6 +291,7 @@ function drawLandscape() {
   drawForeground(sky, width, height);
 
   snowContext = prepareCanvas(byId("snow"), width, height);
+  // 한 줄은 [왼쪽 위치, 시작 높이, 반지름]이다. 넓은 화면일수록 눈송이를 더 만든다.
   flakes = Array.from({ length: Math.min(MAX_FLAKES, width / 6 + 45) }, () => [
     random() * width,
     random() * height,
@@ -304,11 +310,22 @@ function drawSnow(time) {
   }
 }
 
-drawLandscape();
-addEventListener("resize", drawLandscape);
-if (!reduceMotion) {
-  requestAnimationFrame(function animateSnow(time) {
-    drawSnow(time);
-    requestAnimationFrame(animateSnow);
-  });
+// 동작 줄이기를 켜면 눈송이는 남겨 두고 다음 프레임 예약만 멈춘다.
+let snowFrame;
+
+function animateSnow(time) {
+  drawSnow(time);
+  snowFrame = requestAnimationFrame(animateSnow);
 }
+
+function updateSnowMotion() {
+  cancelAnimationFrame(snowFrame);
+  if (!motionPreference.matches) {
+    snowFrame = requestAnimationFrame(animateSnow);
+  }
+}
+
+drawLandscape();
+updateSnowMotion();
+addEventListener("resize", drawLandscape);
+motionPreference.addEventListener("change", updateSnowMotion);

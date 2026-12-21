@@ -9,9 +9,12 @@
   </head>
   <body>
     <!-- 고정된 밤하늘과 움직이는 눈을 각각 그린다. -->
-    <canvas id="sky"></canvas>
-    <canvas id="snow"></canvas>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="snow" aria-hidden="true"></canvas>
+
+    <!-- 음악은 직접 눌러야 시작된다. 안내 문구만 잠시 보였다가 사라진다. -->
     <button id="sound" aria-label="음악 켜기" aria-pressed="false">
+      <span id="music-hint" aria-hidden="true">음악과 함께 감상해 보세요</span>
       <svg viewBox="0 0 24 24">
         <path d="M9 17V6l11-3v12M9 10l11-3" />
         <ellipse cx="6" cy="18" rx="3" ry="2.5" />
@@ -20,7 +23,7 @@
       </svg>
     </button>
 
-    <main>
+    <main id="card">
       <header>
         <div class="date">DECEMBER &nbsp;25</div>
         <h1 lang="en">Merry Christmas</h1>
@@ -28,10 +31,18 @@
 
       <!-- 봉투를 누르면 같은 자리에 트리가 나타난다. -->
       <section>
-        <button id="tree" aria-label="크리스마스트리와 선물, 편지 읽기">
-          <img src="tree-and-gifts.webp" alt="" width="1254" height="1254" />
+        <!-- 전구 위치는 card.js의 TREE_LIGHTS에서 그림에 맞게 조절한다. -->
+        <button id="tree" aria-label="크리스마스트리와 선물, 편지 읽기" disabled>
+          <img
+            id="tree-image"
+            src="tree-storybook.webp"
+            width="1080"
+            height="1080"
+            alt=""
+            fetchpriority="high"
+          />
         </button>
-        <button id="mail" aria-label="조정훈이 보낸 편지 열기">
+        <button id="mail" aria-label="조정훈이 보낸 선물 열어보기">
           <canvas id="sprigs" width="1200" height="900"></canvas>
           <div class="paper">
             <div class="pocket"></div>
@@ -57,43 +68,71 @@
         </button>
       </section>
 
+      <!-- 봉투를 누르기 전과 후에 사용할 아이콘과 문구를 한곳에 모았다. -->
       <button id="action">
-        <svg viewBox="0 0 24 24">
+        <svg class="gift-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="8" width="20" height="4" rx="1" />
+          <path d="M4 12v9h16v-9M12 8v13M12 8C2 8 5 0 9 4Q11 5 12 8C22 8 19 0 15 4Q13 5 12 8" />
+        </svg>
+        <svg class="mail-icon" viewBox="0 0 24 24" aria-hidden="true">
           <rect x="2" y="5" width="20" height="14" rx="2" />
           <path d="m3 6 9 7 9-7" />
         </svg>
-        <span id="label">편지 열기</span>
+        <span class="gift-label">선물 열어보기</span>
+        <span class="waiting-label">선물 준비 중…</span>
+        <span class="mail-label">편지 읽기</span>
       </button>
-      <button hidden id="again">다시 보기</button>
+      <button hidden id="again">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1.3 7" />
+        </svg>
+        다시 보기
+      </button>
     </main>
 
     <!-- 편지 본문과 서명은 아래에서 수정한다. 문단은 <p>, 줄바꿈은 <br>을 쓴다. -->
     <dialog id="note" aria-label="크리스마스 편지">
       <button id="close" aria-label="편지 닫기">×</button>
-      <div class="heart">❦</div>
-      <h2>Merry Christmas</h2>
+      <!-- 편지지 위의 호랑가시나무 장식. 잎 한 장을 좌우로 반전해서 사용한다. -->
+      <svg class="holly" viewBox="0 0 120 48" aria-hidden="true">
+        <g id="leaf">
+          <path
+            fill="#225445"
+            d="M56 34Q42 27 34 34Q30 24 17 24Q20 15 7 7Q22 12 27 4Q32 15 43 11Q44 23 56 24Z"
+          />
+          <path stroke="#d6b475" d="M18 12Q38 20 56 31M33 19l-2-6M38 22l-7 3" />
+        </g>
+        <use href="#leaf" transform="translate(120 0) scale(-1 1)" />
+        <circle cx="60" cy="22" r="6" fill="#cb3433" />
+        <circle cx="54" cy="32" r="6" fill="#99212a" />
+        <circle cx="66" cy="32" r="6" fill="#b42729" />
+      </svg>
+      <!-- 긴 편지는 이 안에서만 스크롤된다. 닫기 버튼과 금색 테두리는 고정된다. -->
+      <article id="letter" tabindex="0" aria-label="편지 본문">
+        <h2 lang="en">Merry Christmas</h2>
 
-      <p>
-        크리스마스에 뭘 선물하면 좋을까
-        <br />
-        고민하다가, 작은 겨울밤을 만들었어.
-      </p>
+        <p>
+          크리스마스에 뭘 선물하면 좋을까
+          <br />
+          고민하다가, 작은 겨울밤을 만들었어.
+        </p>
 
-      <p>
-        예쁜 불빛이 가득한 거리를 걸을 때면
-        <br />
-        너랑 같이 보면 좋겠다는 생각을 해.
-        <br />
-        그래서 여기 켜 둔 불빛은 다 네 거야.
-      </p>
+        <p>
+          예쁜 불빛이 가득한 거리를 걸을 때면
+          <br />
+          너랑 같이 보면 좋겠다는 생각을 해.
+          <br />
+          그래서 여기 켜 둔 불빛은 다 네 거야.
+        </p>
 
-      <p>우리 다음엔 같이 보러 갈래?</p>
+        <p>우리 다음엔 같이 보러 갈래?</p>
 
-      <footer>
-        따뜻한 크리스마스 보내.
-        <br />
-        조정훈 드림
-      </footer>
+        <footer>
+          따뜻한 크리스마스 보내.
+          <br />
+          조정훈 드림
+        </footer>
+      </article>
     </dialog>
 
     <!-- card.js에서 winter.js의 그리기 함수를 사용하므로 이 순서를 유지한다. -->
