@@ -1,14 +1,26 @@
-// 봉투 장식과 트리 그림은 winter.js의 그리기 함수를 함께 사용한다.
+// 자주 바꾸는 설정 ----------------------------------------------------------
+// 시간은 밀리초 단위다. 트리의 등장 속도는 style.css의 rise에서 조절한다.
 const SPARK_COUNT = 46;
 const SPARK_DELAY_MS = 550;
 const BEAT_MS = 410;
+const TREE_WAIT_MS = 1800; // 그림을 기다리는 최대 시간. 넘기면 편지부터 보여 준다.
 
-// 봉투와 트리에 공통으로 쓰는 솔가지
+// 화면 요소 — 이름을 바꾸면 index.html의 id와 style.css의 선택자도 맞춰 준다.
+const card = byId("card");
+const mail = byId("mail");
+const tree = byId("tree");
+const action = byId("action");
+const again = byId("again");
+const noteDialog = byId("note");
+
+// 봉투 장식 — winter.js의 그리기 도구를 사용한다. 좌표는 1200 × 900 기준이다.
 function drawTwig(ctx, x, y, angle, length) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   polygon(ctx, "#805535", -3, 0, 0, -length, 3, 0);
+
+  // 줄기 양쪽으로 솔잎을 그린다. 3은 잎 사이 간격이고 끝으로 갈수록 잎이 짧아진다.
   for (let i = 0; i < length; i += 3) {
     for (const side of [-1, 1]) {
       const needleWidth = (24 + random() * 30) * side * (1 - (i / length) * 0.45);
@@ -74,161 +86,32 @@ function drawEnvelopeDecorations() {
   ctx.restore();
 }
 
-// 트리 캔버스는 960 × 880이며 중심선은 x = 480이다.
-const tree = byId("tree");
-const lights = [];
+// 원본 이미지에서 전구가 있는 위치를 왼쪽과 위쪽 기준 백분율로 적는다.
+// 맨 위의 별부터 전구 줄마다 한 줄씩 적었다. 예) [50, 7.3]은 가로 중앙, 위에서 7.3%.
+// prettier-ignore
+const TREE_LIGHTS = [
+  [50, 7.3],
+  [45.4, 19.4], [49.5, 17.2], [51.3, 15.7],
+  [41.4, 25.6], [44.4, 27.4],
+  [50.7, 32.3], [56, 34.5], [60.6, 32.9],
+  [35.6, 41.2], [40.3, 41.5], [44.8, 39],
+  [59.1, 48.2], [63.2, 47.1], [66.4, 45.2],
+  [30.4, 52.7], [35, 55.8], [41.6, 53.9],
+  [58.7, 62.8], [62.4, 64.2], [66.7, 63.3], [70.5, 60.4],
+  [29.9, 66.1], [33.3, 67.1], [40.8, 64.8],
+];
 
-function drawTreeBackdrop(ctx) {
-  glow(ctx, 480, 450, 435, "#ffd18c59");
-  for (let i = 0; i < 62; i++) {
-    star(ctx, 90 + random() * 780, 60 + random() * 710, 4 + random() * 11, "#ffe59a");
-  }
-  ctx.fillStyle = "#d7e9ff";
-  ctx.beginPath();
-  ctx.ellipse(480, 821, 387, 54, 0, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = "#fff8ea";
-  ctx.beginPath();
-  ctx.ellipse(480, 813, 373, 46, 0, 0, 7);
-  ctx.fill();
-  ctx.fillStyle = "#713c26";
-  ctx.fillRect(450, 740, 60, 89);
-}
+function addTreeLights() {
+  TREE_LIGHTS.forEach(([left, top], index) => {
+    const light = document.createElement("span");
+    light.className = index === 0 ? "tree-light topper" : "tree-light";
+    light.style.left = `${left}%`;
+    light.style.top = `${top}%`;
 
-function drawBranches(ctx) {
-  // 아래에서 위로 가지를 겹치고 두 층마다 전구 줄을 늘어뜨린다.
-  for (let row = 8; row >= 0; row--) {
-    const y = 175 + row * 68;
-    const halfWidth = 70 + row * 29;
-    polygon(
-      ctx,
-      "#103e37",
-      480,
-      y - 108,
-      480 - halfWidth,
-      y + 20,
-      480,
-      y + 74,
-      480 + halfWidth,
-      y + 20,
-    );
-    for (let offset = -halfWidth; offset <= halfWidth; offset += 13) {
-      drawTwig(
-        ctx,
-        480 + offset * 0.54,
-        y - 65 + random() * 18,
-        Math.PI - (offset / halfWidth) * 0.98,
-        130 + random() * 25,
-      );
-    }
-
-    if (row % 2 === 0) {
-      ctx.beginPath();
-      for (let offset = -halfWidth; offset <= halfWidth; offset += 2) {
-        const x = 480 + offset;
-        const lightY = y + 58 - 66 * (offset / halfWidth) ** 2;
-        ctx.lineTo(x, lightY);
-        if ((offset + halfWidth) % 28 === 0) {
-          lights.push([x, lightY]);
-        }
-      }
-      ctx.strokeStyle = "#dcaa58";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    }
-  }
-}
-
-function drawOrnaments(ctx) {
-  for (const [x, y] of lights) {
-    glow(ctx, x, y, 32, "#ffb733");
-    circle(ctx, x, y, 6, "#fff5ba");
-  }
-
-  for (let row = 0; row < 8; row++) {
-    for (let column = 0; column <= Math.floor(row / 2) + 1; column++) {
-      const halfWidth = 60 + row * 29;
-      const x =
-        480 - halfWidth + (column * 2 * halfWidth) / (Math.floor(row / 2) + 1) + random() * 25;
-      const y = 240 + row * 63 + random() * 34;
-      const radius = 14 + random() * 9;
-      const red = (row + column) % 2;
-      circle(ctx, x, y, radius, red ? "#9e1424" : "#c08031");
-      circle(ctx, x - 3, y - 3, radius * 0.83, red ? "#eb4030" : "#ffce62");
-      circle(ctx, x - 7, y - 8, 4, "#fff4ca");
-    }
-  }
-
-  // 꼭대기 별
-  glow(ctx, 480, 89, 100, "#ffce57");
-  star(ctx, 480, 89, 65, "#ffc054", 5);
-  star(ctx, 480, 84, 48, "#fff1a7", 5);
-}
-
-function drawGifts(ctx) {
-  // 각 선물의 중심 x, y와 너비, 상자 색, 리본 색
-  for (const [x, y, width, boxColor, ribbonColor] of [
-    [197, 769, 124, "#ae192e", "#ffc777"],
-    [765, 778, 146, "#ecc282", "#b72530"],
-    [649, 813, 99, "#b82029", "#ffdc86"],
-    [320, 813, 98, "#faf0d5", "#a52b2b"],
-  ]) {
-    ctx.fillStyle = boxColor;
-    ctx.fillRect(x - width / 2, y - width * 0.44, width, width * 0.88);
-    ctx.fillStyle = "#0003";
-    ctx.fillRect(x - width / 2, y - width * 0.25, width, 9);
-    ctx.fillStyle = boxColor;
-    ctx.fillRect(x - width * 0.54, y - width * 0.45, width * 1.08, width * 0.2);
-    ctx.fillStyle = ribbonColor;
-    ctx.fillRect(x - width * 0.085, y - width * 0.45, width * 0.17, width * 0.89);
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.ellipse(
-        x + side * width * 0.14,
-        y - width * 0.55,
-        width * 0.16,
-        width * 0.08,
-        side * 0.5,
-        0,
-        7,
-      );
-      ctx.strokeStyle = ribbonColor;
-      ctx.lineWidth = 8;
-      ctx.stroke();
-    }
-  }
-}
-
-// 솔잎까지 매 프레임 다시 그리지 않도록 완성된 그림을 복사해 둔다.
-function prepareTree() {
-  seed = 725;
-  const ctx = tree.getContext("2d");
-  drawTreeBackdrop(ctx);
-  drawBranches(ctx);
-  drawOrnaments(ctx);
-  drawGifts(ctx);
-
-  const snapshot = document.createElement("canvas");
-  snapshot.width = tree.width;
-  snapshot.height = tree.height;
-  snapshot.getContext("2d").drawImage(tree, 0, 0);
-  return snapshot;
-}
-
-function shimmer(time) {
-  if (!document.body.classList.contains("open")) {
-    return;
-  }
-  const ctx = tree.getContext("2d");
-  ctx.clearRect(0, 0, tree.width, tree.height);
-  ctx.drawImage(treeSnapshot, 0, 0);
-
-  for (const [x, y] of lights) {
-    if (Math.sin(time * 0.003 + x) > 0.62) {
-      star(ctx, x, y, 15 + 5 * Math.sin(time * 0.005 + x), "#fff9d0");
-    }
-  }
-  requestAnimationFrame(shimmer);
+    // 음수 지연 시간을 주어 트리가 나타나는 순간부터 전구마다 밝기가 다르게 한다.
+    light.style.animationDelay = `-${index * 1.37}s`;
+    tree.append(light);
+  });
 }
 
 // 음악 --------------------------------------------------------------------
@@ -245,12 +128,14 @@ let musicTimer;
 let step = 0;
 
 function playBell(semitones, delaySeconds = 0) {
+  // 첫 재생 때만 오디오 환경을 만든다. 각 음은 별도의 발진기로 울려 잔향이 겹친다.
   audio ??= new AudioContext();
   const oscillator = audio.createOscillator();
   const volume = audio.createGain();
   const start = audio.currentTime + delaySeconds;
   oscillator.frequency.value = 440 * 2 ** (semitones / 12);
-  // 짧게 울린 뒤 소리가 천천히 사라지게 한다.
+
+  // 0.064가 최대 음량이다. 0.015초 만에 커지고 1.9초에 걸쳐 잦아든다.
   volume.gain.setValueAtTime(0, start);
   volume.gain.linearRampToValueAtTime(0.064, start + 0.015);
   volume.gain.exponentialRampToValueAtTime(0.0001, start + 1.9);
@@ -267,6 +152,8 @@ function playNextNote() {
 }
 
 function toggleMusic() {
+  byId("music-hint").hidden = true;
+  // 타이머를 멈추면 새 음이 시작되지 않고, suspend는 이미 울리는 소리도 멈춘다.
   if (musicTimer) {
     clearInterval(musicTimer);
     musicTimer = null;
@@ -280,17 +167,18 @@ function toggleMusic() {
   byId("sound").setAttribute("aria-label", musicTimer ? "음악 끄기" : "음악 켜기");
 }
 
-// 카드 열기와 다시 보기 -----------------------------------------------------
+// 봉투가 열릴 때의 별 효과 --------------------------------------------------
 function burst() {
   for (let i = 0; i < SPARK_COUNT; i++) {
     const spark = document.createElement("i");
+    // 약 137.5도씩 방향을 틀어 고르게 퍼뜨린다. y에서 10을 빼면 위로 10em 올라간다.
     const angle = i * 2.4;
     const distance = 16 + Math.random() * 20;
     const x = Math.sin(angle) * distance;
     const y = Math.cos(angle) * distance * 0.7 - 10;
     spark.className = "spark";
     spark.setAttribute("aria-hidden", "true");
-    document.querySelector("section").append(spark);
+    tree.parentElement.append(spark);
 
     const flight = spark.animate(
       [
@@ -305,54 +193,116 @@ function burst() {
         fill: "both",
       },
     );
+    // 여러 번 다시 봐도 보이지 않는 별이 문서에 쌓이지 않게 한다.
     flight.onfinish = () => spark.remove();
   }
 }
 
-function openCard() {
-  // 첫 클릭은 CSS의 .open 연출을 시작하고 두 번째 클릭은 편지를 띄운다.
-  if (document.body.classList.contains("open")) {
-    byId("note").showModal();
+// 봉투 → 트리 → 편지 -------------------------------------------------------
+// 이미지 다운로드는 페이지를 열자마자 시작한다. 먼저 누른 경우에만 잠시 기다린다.
+// 실패하거나 너무 오래 걸려도 편지는 열 수 있게 한다. 다음 클릭에서는 다시 확인한다.
+async function isTreeReady() {
+  const image = byId("tree-image");
+  // 파일이 깨졌을 때도 complete가 참이므로 실제 가로 길이까지 확인한다.
+  if (image.complete) {
+    return image.naturalWidth > 0;
+  }
+
+  // decode가 먼저 끝나면 바로 열고, 제한 시간이 먼저 지나면 대기만 끝낸다.
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(false), TREE_WAIT_MS);
+  });
+  try {
+    return await Promise.race([image.decode().then(() => true), timeout]);
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function readLetter() {
+  noteDialog.showModal();
+  byId("letter").scrollTop = 0;
+}
+
+async function openGift() {
+  // 연속 클릭과 키보드 입력을 함께 막는다. 트리 버튼은 처음부터 disabled다.
+  mail.disabled = true;
+  action.disabled = true;
+  byId("music-hint").hidden = true;
+
+  if (!(await isTreeReady())) {
+    mail.disabled = false;
+    action.disabled = false;
+    action.focus({ preventScroll: true });
+    readLetter();
     return;
   }
 
-  document.body.classList.add("open");
-  byId("mail").disabled = true;
-  byId("label").textContent = "편지 읽기";
-  byId("again").hidden = false;
-
-  if (!reduceMotion) {
+  card.classList.add("open");
+  if (!motionPreference.matches) {
     burst();
-    requestAnimationFrame(shimmer);
   }
   if (musicTimer) {
+    // 배경 음악이 켜져 있을 때만 트리 등장에 맞춰 네 음을 차례로 울린다.
     [3, 7, 10, 15].forEach((note, index) => playBell(note, 0.5 + index * 0.14));
+  }
+
+  // CSS 시간을 이곳에 중복해서 적지 않는다. 트리 자체의 등장 효과만 기다린다.
+  // 자식 전구의 무한 반복은 제외하고, 도중에 동작 줄이기를 켜서 취소돼도 진행한다.
+  const animations = tree.getAnimations();
+  await Promise.allSettled(animations.map((animation) => animation.finished));
+
+  tree.disabled = false;
+  action.disabled = false;
+  again.hidden = false;
+  // 동작 줄이기에서는 아직 봉투에 포커스가 남아 있을 수 있다.
+  // 연출 중 사용자가 카드 밖의 음악 버튼으로 옮긴 포커스는 그대로 둔다.
+  if (document.activeElement === document.body || card.contains(document.activeElement)) {
+    action.focus({ preventScroll: true });
   }
 }
 
 function resetCard() {
-  document.querySelectorAll(".spark").forEach((spark) => spark.remove());
-  document.body.classList.remove("open");
-  byId("mail").disabled = false;
-  byId("label").textContent = "편지 열기";
-  byId("again").hidden = true;
-  byId("action").focus({ preventScroll: true });
+  // 음악은 사용자가 선택한 상태로 두고 화면만 처음으로 돌린다.
+  card.querySelectorAll(".spark").forEach((spark) => spark.remove());
+  card.classList.remove("open");
+  tree.disabled = true;
+  mail.disabled = false;
+  again.hidden = true;
+  action.focus({ preventScroll: true });
 }
 
+function closeOnBackdrop(event) {
+  // 모바일에는 마우스가 없으므로 클릭 지점이 종이 바깥인지 좌표로 확인한다.
+  if (event.target !== noteDialog) {
+    return;
+  }
+  const { left, right, top, bottom } = noteDialog.getBoundingClientRect();
+  const { clientX: x, clientY: y } = event;
+  if (x < left || x > right || y < top || y > bottom) {
+    noteDialog.close();
+  }
+}
+
+// 초기화와 버튼 연결 --------------------------------------------------------
 drawEnvelopeDecorations();
-const treeSnapshot = prepareTree();
+addTreeLights();
 
 byId("sound").onclick = toggleMusic;
-byId("mail").onclick = openCard;
-byId("action").onclick = openCard;
-tree.onclick = openCard;
-byId("again").onclick = resetCard;
-
-const noteDialog = byId("note");
+mail.onclick = openGift;
+tree.onclick = readLetter;
+again.onclick = resetCard;
 byId("close").onclick = () => noteDialog.close();
-noteDialog.onclick = (event) => {
-  // 편지 안쪽을 누르면 계속 읽을 수 있도록 바깥 배경에서만 닫는다.
-  if (event.target === noteDialog && !noteDialog.matches(":hover")) {
-    noteDialog.close();
+noteDialog.onclick = closeOnBackdrop;
+
+// 아래 버튼을 눌러도 봉투나 트리를 직접 눌렀을 때와 똑같이 동작한다.
+action.onclick = () => {
+  if (card.classList.contains("open")) {
+    readLetter();
+  } else {
+    openGift();
   }
 };
